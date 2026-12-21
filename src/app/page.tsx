@@ -7,6 +7,7 @@ import {
   BriefcaseBusiness,
   CarFront,
   Check,
+  Clock3,
   Heart,
   MapPin,
   MessageCircle,
@@ -524,6 +525,13 @@ export default function Home() {
                   <ArrowUpRight size={19} />
                 </a>
                 <div className="contact-location">
+                  <Clock3 size={21} aria-hidden="true" />
+                  <div>
+                    <strong>Business hours</strong>
+                    <p>{business.hours}</p>
+                  </div>
+                </div>
+                <div className="contact-location">
                   <MapPin size={21} />
                   <div>
                     <strong>Erode, Tamil Nadu</strong>
@@ -616,6 +624,9 @@ export default function Home() {
               </a>
               <span>
                 <MapPin size={15} /> Erode, Tamil Nadu, India
+              </span>
+              <span>
+                <Clock3 size={15} aria-hidden="true" /> {business.hours}
               </span>
               <EnquiryLink className="footer-book">
                 Book Your Ride <ArrowRight size={17} />

@@ -18,6 +18,7 @@ export function Brand({ light = false }: { light?: boolean }) {
           alt="Dheeran Cab & Travels"
           width={64}
           height={64}
+          unoptimized
         />
       ) : (
         <span className="brand-type">

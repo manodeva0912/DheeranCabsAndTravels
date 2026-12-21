@@ -35,6 +35,19 @@ test("navigation, real contact links, and initially hidden reviews", async ({
   }
 });
 
+test("the approved logo loads and business hours are visible", async ({ page }) => {
+  await openHome(page);
+  for (const region of ["banner", "contentinfo"] as const) {
+    const logo = page.getByRole(region).getByRole("img", { name: "Dheeran Cab & Travels" });
+    await logo.scrollIntoViewIfNeeded();
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("src", "/images/dheeran-logo.webp");
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
+  await expect(page.locator("#contact").getByText("9:00 AM–6:00 PM IST")).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByText("9:00 AM–6:00 PM IST")).toBeVisible();
+});
+
 test("booking rejects an empty form and focuses the first invalid field", async ({
   page,
 }) => {

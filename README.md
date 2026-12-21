@@ -29,7 +29,7 @@ Submitting a form prepares a message and opens WhatsApp. The visitor still revie
 
 Edit `src/config/business.ts` for contact numbers, service descriptions, fleet data and genuine customer reviews. `business.whatsappNumber` currently uses the primary supplied number **919629372947**; confirm that this is the business's WhatsApp account before launch.
 
-The supplied files included a website reference image and the written brief. The finalized circular logo and visiting card were not present. The site uses the business name as text. To add the supplied logo unchanged, save it in `public/images/` and set `business.logoPath` to its public path. Do not replace it with a recreated logo.
+The approved circular logo is used unchanged in the header and footer. Business hours (9:00 AM–6:00 PM IST) appear in Contact and the footer, and can be updated in `src/config/business.ts`.
 
 Only the requested Suzuki Dzire is shown. Seating and AC remain unspecified until confirmed. The car image is a manufacturer model illustration, with a visible fleet caption; replace it with the owner's real vehicle photo if available. Rates, reviews, business age and customer counts have not been invented. Full image sources are in `asset-sources.md` and at `/image-credits`.
 

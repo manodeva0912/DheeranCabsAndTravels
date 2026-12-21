@@ -1,7 +1,6 @@
 /**
  * Public business content. The primary phone is the initial WhatsApp recipient;
  * confirm it with the business before launch and change whatsappNumber if needed.
- * Add the supplied, unmodified logo to public/images and set logoPath when ready.
  */
 export const business = {
   name: "Dheeran Cab & Travels",
@@ -15,7 +14,8 @@ export const business = {
   whatsappNumber: "919629372947",
   tagline: "Your Journey. Our Responsibility.",
   tamilTagline: "உங்கள் பயணம்... எங்கள் பொறுப்பு...",
-  logoPath: null as string | null,
+  logoPath: "/images/dheeran-logo.webp",
+  hours: "9:00 AM–6:00 PM IST",
 } as const;
 
 export const theme = {

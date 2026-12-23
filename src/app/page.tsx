@@ -20,18 +20,15 @@ import {
   Users,
   Waypoints,
 } from "lucide-react";
-import {
-  business,
-  customerReviews,
-  services,
-  vehicles,
-} from "@/config/business";
+import { business, services, vehicles } from "@/config/business";
 import { Header, Brand } from "@/components/Header";
 import { BookingForm } from "@/components/BookingForm";
 import { ContactForm } from "@/components/ContactForm";
 import { DestinationGallery } from "@/components/DestinationGallery";
 import { EnquiryLink } from "@/components/EnquiryLink";
-import { Testimonials } from "@/components/Testimonials";
+import { CustomerReviews } from "@/components/CustomerReviews";
+import { carTypes, waitingRatePerHour } from "@/config/pricing";
+import { formatINR } from "@/lib/fare";
 
 const serviceDetails = [
   {
@@ -111,9 +108,9 @@ export default function Home() {
                 className="hero-car"
                 src="/images/dzire.webp"
                 alt="White Suzuki Dzire, ready for your next journey"
-              width={1146}
-              height={698}
-              preload
+                width={1146}
+                height={698}
+                preload
                 sizes="(max-width: 700px) 100vw, 60vw"
               />
               <div className="journey-stamp">
@@ -254,7 +251,7 @@ export default function Home() {
                       <h3>{service.title}</h3>
                       <p>{service.description}</p>
                       <EnquiryLink
-                        tripType={service.tripType}
+                        tripType={service.tripType} serviceName={service.title}
                         className="text-link"
                         aria-label={`Book ${service.title}`}
                       >
@@ -305,6 +302,38 @@ export default function Home() {
                 yet.
               </p>
             </div>
+            <div
+              className="fleet-rate-options"
+              aria-label="Car types and rates"
+            >
+              {carTypes.map((car) => (
+                <EnquiryLink
+                  key={car.id}
+                  carType={car.id}
+                  className="fleet-rate-option"
+                >
+                  <span className="fleet-rate-icon">
+                    <CarFront size={28} strokeWidth={1.6} />
+                  </span>
+                  <span>
+                    <strong>{car.label}</strong>
+                    <small>Choose your ride</small>
+                  </span>
+                  <span className="fleet-rate-price">
+                    <strong>{formatINR(car.ratePerKm)}</strong>
+                    <small>/ km</small>
+                  </span>
+                  <ArrowUpRight size={18} />
+                </EnquiryLink>
+              ))}
+              <div className="fleet-waiting-rate">
+                <span>WAITING CHARGES</span>
+                <strong>
+                  {formatINR(waitingRatePerHour)}
+                  <small> / hour</small>
+                </strong>
+              </div>
+            </div>
             {vehicles.map((vehicle) => (
               <article className="fleet-card" key={vehicle.id}>
                 <div className="fleet-visual">
@@ -314,8 +343,8 @@ export default function Home() {
                   <Image
                     src={vehicle.image}
                     alt="White Suzuki Dzire"
-                  width={1146}
-                  height={698}
+                    width={1146}
+                    height={698}
                     sizes="(max-width: 800px) 90vw, 55vw"
                   />
                   <span className="fleet-image-label">
@@ -462,8 +491,6 @@ export default function Home() {
           </div>
         </section>
 
-        <Testimonials reviews={customerReviews} />
-
         <section className="cta-band">
           <div className="container cta-inner">
             <div>
@@ -582,6 +609,7 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <CustomerReviews />
       </main>
 
       <footer className="site-footer">
@@ -605,11 +633,12 @@ export default function Home() {
               <a href="#destinations">Tour Packages</a>
               <a href="#about">About Us</a>
               <a href="#contact">Contact Us</a>
+              <a href="#reviews">Customer Reviews</a>
             </div>
             <div className="footer-links">
               <h3>OUR SERVICES</h3>
               {services.map((service) => (
-                <EnquiryLink key={service.id} tripType={service.tripType}>
+                <EnquiryLink key={service.id} tripType={service.tripType} serviceName={service.title}>
                   {service.title}
                 </EnquiryLink>
               ))}

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { destinations, services, tripTypes } from "@/config/business";
 import {
   bookingSchema,
   contactSchema,
@@ -14,7 +15,10 @@ const futureBooking: BookingValues = {
   drop: "Ooty town",
   date: "2026-12-18",
   time: "08:30",
-  tripType: "Outstation Round Trip",
+  tripType: "Round Trip",
+  serviceName: "Outstation Trips",
+  carType: "5-seater",
+  waitingHours: "0",
   passengers: "4",
   requirements: "Please call before pickup.",
 };
@@ -65,7 +69,7 @@ describe("pickup dates and enquiry validation", () => {
       name: "  Karthik  ",
     });
     expect(parsed.name).toBe("Karthik");
-    expect(parsed.tripType).toBe("Outstation Round Trip");
+    expect(parsed.tripType).toBe("Round Trip");
   });
 
   it("rejects a date that has already passed in India", () => {
@@ -123,10 +127,63 @@ describe("pickup dates and enquiry validation", () => {
     },
   );
 
-  it("accepts a group enquiry without asserting vehicle capacity", () => {
+  it("limits the passenger count to the selected car category", () => {
     expect(
       bookingSchema.safeParse({ ...futureBooking, passengers: "50" }).success,
-    ).toBe(true);
+    ).toBe(false);
+    expect(bookingSchema.safeParse({ ...futureBooking, passengers: "5" }).success).toBe(true);
+    expect(bookingSchema.safeParse({ ...futureBooking, passengers: "6" }).success).toBe(false);
+    expect(bookingSchema.safeParse({ ...futureBooking, carType: "7-seater", passengers: "7" }).success).toBe(true);
+    expect(bookingSchema.safeParse({ ...futureBooking, carType: "7-seater", passengers: "8" }).success).toBe(false);
+  });
+
+  it("keeps older enquiries valid with the default car and no waiting", () => {
+    const olderEnquiry: Partial<BookingValues> = { ...futureBooking };
+    delete olderEnquiry.carType;
+    delete olderEnquiry.waitingHours;
+    delete olderEnquiry.serviceName;
+    const parsed = bookingSchema.parse(olderEnquiry);
+    expect(parsed.carType).toBe("5-seater");
+    expect(parsed.waitingHours).toBe("0");
+    expect(parsed.serviceName).toBe("");
+  });
+
+  it("offers exactly one-way and round-trip choices while preserving service purposes", () => {
+    expect(tripTypes).toEqual(["One Way", "Round Trip"]);
+    for (const tripType of tripTypes) {
+      const parsed = bookingSchema.parse({ ...futureBooking, tripType, serviceName: " Temple Visits " });
+      expect(parsed.tripType).toBe(tripType);
+      expect(parsed.serviceName).toBe("Temple Visits");
+    }
+    expect(services.map((service) => service.id)).toEqual(["local", "outstation", "corporate", "temple", "marriage", "tour", "holiday"]);
+    expect(services.every((service) => service.tripType === "One Way")).toBe(true);
+    expect(destinations.filter((place) => place.category === "temples").map((place) => place.name)).toEqual(["Palani", "Rameswaram"]);
+    expect(destinations.filter((place) => place.category === "hills").map((place) => place.name)).toEqual(["Ooty", "Kodaikanal", "Valparai", "Yercaud"]);
+    expect(destinations.every((place) => place.tripType === "One Way")).toBe(true);
+  });
+
+  it.each(["Local", "Outstation One Way", "Outstation Round Trip", "Corporate", "Temple Visit", "Marriage", "Tour Package", "Holiday"])(
+    "keeps the old service label out of trip-type choices: %s", (tripType) => {
+      expect(bookingSchema.safeParse({ ...futureBooking, tripType }).success).toBe(false);
+    },
+  );
+
+  it("bounds optional service metadata without requiring a service selection", () => {
+    expect(bookingSchema.safeParse({ ...futureBooking, serviceName: "x".repeat(81) }).success).toBe(false);
+    expect(bookingSchema.parse({ ...futureBooking, serviceName: "x".repeat(80) }).serviceName).toHaveLength(80);
+    expect(bookingSchema.parse({ ...futureBooking, serviceName: undefined }).serviceName).toBe("");
+  });
+
+  it.each(["0", ".25", "0.333333", "1.5", "72"])("accepts valid decimal waiting hours: %s", (waitingHours) => {
+    expect(bookingSchema.safeParse({ ...futureBooking, waitingHours }).success).toBe(true);
+  });
+
+  it.each(["", "-1", "72.01", "NaN", "Infinity", "1e2", "1.2.3"])("rejects invalid waiting hours: %s", (waitingHours) => {
+    expect(bookingSchema.safeParse({ ...futureBooking, waitingHours }).success).toBe(false);
+  });
+
+  it("rejects unknown car categories", () => {
+    expect(bookingSchema.safeParse({ ...futureBooking, carType: "unlisted-car" }).success).toBe(false);
   });
 
   it("rejects unknown trip types and oversized messages", () => {

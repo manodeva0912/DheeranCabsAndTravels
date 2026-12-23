@@ -16,3 +16,13 @@ Thumbs.db
 .vercel/
 Sample/
 .next-review/
+.next-e2e/
+.test-data/
+
+# Local customer review database
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+.test-data/

@@ -3,9 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 async function openHome(page: Page) {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Completion of this client-side load establishes that React has hydrated
+  // before exercising a form that is present in the server-rendered HTML.
+  await expect(page.locator('#reviews [aria-busy="true"]')).toHaveCount(0);
 }
 
-test("navigation, real contact links, and initially hidden reviews", async ({
+test("navigation and real business contact links", async ({
   page,
 }) => {
   await openHome(page);
@@ -18,9 +21,6 @@ test("navigation, real contact links, and initially hidden reviews", async ({
   await expect(
     page.locator('a[href="tel:+917845869115"]').first(),
   ).toBeAttached();
-  await expect(
-    page.getByRole("region", { name: "Customer reviews" }),
-  ).toHaveCount(0);
 
   const internalTargets = await page
     .locator('a[href^="#"]')
@@ -38,14 +38,26 @@ test("navigation, real contact links, and initially hidden reviews", async ({
 test("the approved logo loads and business hours are visible", async ({ page }) => {
   await openHome(page);
   for (const region of ["banner", "contentinfo"] as const) {
-    const logo = page.getByRole(region).getByRole("img", { name: "Dheeran Cab & Travels" });
+    const logo = page
+      .getByRole(region)
+      .getByRole("img", { name: "Dheeran Cab & Travels" });
     await logo.scrollIntoViewIfNeeded();
     await expect(logo).toBeVisible();
     await expect(logo).toHaveAttribute("src", "/images/dheeran-logo.webp");
-    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() =>
+        logo.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
   }
-  await expect(page.locator("#contact").getByText("9:00 AM–6:00 PM IST")).toBeVisible();
-  await expect(page.getByRole("contentinfo").getByText("9:00 AM–6:00 PM IST")).toBeVisible();
+  await expect(
+    page.locator("#contact").getByText("9:00 AM–6:00 PM IST"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByText("9:00 AM–6:00 PM IST"),
+  ).toBeVisible();
 });
 
 test("booking rejects an empty form and focuses the first invalid field", async ({
@@ -66,7 +78,7 @@ test("booking rejects an empty form and focuses the first invalid field", async 
     "aria-invalid",
     "true",
   );
-  await expect(form.getByLabel("Pickup location")).toHaveAttribute(
+  await expect(form.getByRole("combobox", { name: "Pickup location", exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );
@@ -74,7 +86,7 @@ test("booking rejects an empty form and focuses the first invalid field", async 
     "aria-invalid",
     "true",
   );
-  await expect(form.getByRole("status")).toHaveCount(0);
+  await expect(form.locator(".form-status")).toHaveCount(0);
 });
 
 test("destination filters and quote buttons preselect the enquiry", async ({
@@ -96,8 +108,8 @@ test("destination filters and quote buttons preselect the enquiry", async ({
     .click();
 
   const form = page.getByRole("form", { name: "Cab booking enquiry" });
-  await expect(form.getByLabel("Trip type")).toHaveValue("Temple Visit");
-  await expect(form.getByLabel("Drop location")).toHaveValue("Palani");
+  await expect(form.getByLabel("Trip type")).toHaveValue("One Way");
+  await expect(form.getByRole("combobox", { name: "Drop location", exact: true })).toHaveValue("Palani");
 
   await gallery.getByRole("button", { name: "Hill escapes" }).click();
   await expect(gallery.locator(".destination-card")).toHaveCount(4);
@@ -108,13 +120,13 @@ test("destination filters and quote buttons preselect the enquiry", async ({
 test("all seven service cards preselect their trip type", async ({ page }) => {
   await openHome(page);
   const selections = [
-    ["Local Trips", "Local"],
-    ["Outstation Trips", "Outstation One Way"],
-    ["Corporate Trips", "Corporate"],
-    ["Temple Visits", "Temple Visit"],
-    ["Marriage Trips", "Marriage"],
-    ["Tour Packages", "Tour Package"],
-    ["Holiday Trips", "Holiday"],
+    ["Local Trips", "One Way"],
+    ["Outstation Trips", "One Way"],
+    ["Corporate Trips", "One Way"],
+    ["Temple Visits", "One Way"],
+    ["Marriage Trips", "One Way"],
+    ["Tour Packages", "One Way"],
+    ["Holiday Trips", "One Way"],
   ];
   const form = page.getByRole("form", { name: "Cab booking enquiry" });
   for (const [service, tripType] of selections) {
@@ -126,6 +138,7 @@ test("all seven service cards preselect their trip type", async ({ page }) => {
     await expect(card).toHaveCount(1);
     await card.getByRole("link").click();
     await expect(form.getByLabel("Trip type")).toHaveValue(tripType);
+    await expect(form.locator('input[name="serviceName"]')).toHaveValue(service);
   }
 });
 
@@ -149,18 +162,18 @@ test("booking prepares all details for WhatsApp without sending or confirming a 
   const form = page.getByRole("form", { name: "Cab booking enquiry" });
   await form.getByLabel("Your name").fill("Meena Kumar");
   await form.getByLabel("Mobile number").fill("+91 78458 69115");
-  await form.getByLabel("Pickup location").fill("Erode railway station");
-  await form.getByLabel("Drop location").fill("Ooty & Coonoor");
+  await form.getByRole("combobox", { name: "Pickup location", exact: true }).fill("Erode railway station");
+  await form.getByRole("combobox", { name: "Drop location", exact: true }).fill("Ooty & Coonoor");
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   await form.getByLabel("Pickup date").fill(tomorrow);
   await form.getByLabel("Pickup time").fill("09:30");
-  await form.getByLabel("Trip type").selectOption("Outstation Round Trip");
+  await form.getByLabel("Trip type").selectOption("Round Trip");
   await form.getByLabel("Passengers").fill("3");
   await form
     .getByLabel("Anything else?")
     .fill("தமிழில் பேசவும். One child + two adults.");
   await form.getByRole("button", { name: "Enquire on WhatsApp" }).click();
-  await expect(form.getByRole("status")).toContainText("confirm availability");
+  await expect(form.locator(".form-status")).toContainText("confirm availability");
 
   const calls = await page.evaluate(
     () =>
@@ -178,7 +191,7 @@ test("booking prepares all details for WhatsApp without sending or confirming a 
     "Erode railway station",
     "Ooty & Coonoor",
     "09:30 IST",
-    "Outstation Round Trip",
+    "Round Trip",
     "Passengers: 3",
     "தமிழில் பேசவும். One child + two adults.",
   ]) {
@@ -187,8 +200,8 @@ test("booking prepares all details for WhatsApp without sending or confirming a 
   await expect(
     form.getByRole("link", { name: "Continue in WhatsApp" }),
   ).toHaveAttribute("href", calls[0][0]);
-  await form.getByLabel("Drop location").fill("Coimbatore");
-  await expect(form.getByRole("status")).toHaveCount(0);
+  await form.getByRole("combobox", { name: "Drop location", exact: true }).fill("Coimbatore");
+  await expect(form.locator(".form-status")).toHaveCount(0);
 });
 
 test("contact enquiry validates then hands off the customer's message", async ({

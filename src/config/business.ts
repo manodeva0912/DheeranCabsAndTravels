@@ -1,6 +1,7 @@
 /**
  * Public business content. The primary phone is the initial WhatsApp recipient;
  * confirm it with the business before launch and change whatsappNumber if needed.
+ * The approved logo is restored unchanged from the GitHub main branch.
  */
 export const business = {
   name: "Dheeran Cab & Travels",
@@ -14,7 +15,7 @@ export const business = {
   whatsappNumber: "919629372947",
   tagline: "Your Journey. Our Responsibility.",
   tamilTagline: "உங்கள் பயணம்... எங்கள் பொறுப்பு...",
-  logoPath: "/images/dheeran-logo.webp",
+  logoPath: "/images/dheeran-logo.webp" as string | null,
   hours: "9:00 AM–6:00 PM IST",
 } as const;
 
@@ -26,14 +27,8 @@ export const theme = {
 } as const;
 
 export const tripTypes = [
-  "Local",
-  "Outstation One Way",
-  "Outstation Round Trip",
-  "Corporate",
-  "Temple Visit",
-  "Marriage",
-  "Tour Package",
-  "Holiday",
+  "One Way",
+  "Round Trip",
 ] as const;
 
 export type TripType = (typeof tripTypes)[number];
@@ -44,49 +39,49 @@ export const services = [
     title: "Local Trips",
     description:
       "Convenient transportation for your everyday journeys around Erode.",
-    tripType: "Local",
+    tripType: "One Way",
   },
   {
     id: "outstation",
     title: "Outstation Trips",
     description:
       "Travel beyond Erode for personal plans, family visits or business.",
-    tripType: "Outstation One Way",
+    tripType: "One Way",
   },
   {
     id: "corporate",
     title: "Corporate Trips",
     description:
       "Thoughtful travel arrangements for meetings and business journeys.",
-    tripType: "Corporate",
+    tripType: "One Way",
   },
   {
     id: "temple",
     title: "Temple Visits",
     description:
       "Make space for a spiritual journey with your family and loved ones.",
-    tripType: "Temple Visit",
+    tripType: "One Way",
   },
   {
     id: "marriage",
     title: "Marriage Trips",
     description:
       "Plan travel for weddings, family functions and special occasions.",
-    tripType: "Marriage",
+    tripType: "One Way",
   },
   {
     id: "tour",
     title: "Tour Packages",
     description:
       "Tell us your plans for a sightseeing itinerary made around you.",
-    tripType: "Tour Package",
+    tripType: "One Way",
   },
   {
     id: "holiday",
     title: "Holiday Trips",
     description:
       "Take a break and plan a memorable escape with family and friends.",
-    tripType: "Holiday",
+    tripType: "One Way",
   },
 ] satisfies Array<{
   id: string;
@@ -100,7 +95,7 @@ export const vehicles = [
     id: "dzire",
     model: "Suzuki Dzire",
     image: "/images/dzire.webp",
-    seats: null,
+    seats: 5,
     airConditioning: null,
     suitability: "Local trips, outstation journeys and special occasions",
     note: "Ask us about vehicle availability, seating and air conditioning for your trip.",
@@ -114,14 +109,16 @@ export const destinations = [
       "Cool hill air, tea gardens and a slower pace in the Nilgiris.",
     tag: "Hills & tea gardens",
     image: "/images/ooty.webp",
-    tripType: "Tour Package",
+    category: "hills",
+    tripType: "One Way",
   },
   {
     name: "Kodaikanal",
     description: "Plan a mountain escape around lake views and wooded trails.",
     tag: "Lakes & mountain air",
     image: "/images/kodaikanal.webp",
-    tripType: "Tour Package",
+    category: "hills",
+    tripType: "One Way",
   },
   {
     name: "Valparai",
@@ -129,7 +126,8 @@ export const destinations = [
       "Discover winding hill roads and green tea-covered landscapes.",
     tag: "Tea country",
     image: "/images/valparai.webp",
-    tripType: "Tour Package",
+    category: "hills",
+    tripType: "One Way",
   },
   {
     name: "Palani",
@@ -137,7 +135,8 @@ export const destinations = [
       "Make time for a family temple visit and a meaningful journey.",
     tag: "Spiritual journeys",
     image: "/images/palani.webp",
-    tripType: "Temple Visit",
+    category: "temples",
+    tripType: "One Way",
   },
   {
     name: "Rameswaram",
@@ -145,7 +144,8 @@ export const destinations = [
       "Explore a coastal destination known for its spiritual heritage.",
     tag: "Coast & heritage",
     image: "/images/rameswaram.webp",
-    tripType: "Temple Visit",
+    category: "temples",
+    tripType: "One Way",
   },
   {
     name: "Yercaud",
@@ -153,13 +153,15 @@ export const destinations = [
       "Take a refreshing break among the hills of the Shevaroy range.",
     tag: "A hill-country escape",
     image: "/images/yercaud.webp",
-    tripType: "Tour Package",
+    category: "hills",
+    tripType: "One Way",
   },
 ] satisfies Array<{
   name: string;
   description: string;
   tag: string;
   image: string;
+  category: "hills" | "temples";
   tripType: TripType;
 }>;
 

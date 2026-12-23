@@ -8,3 +8,10 @@ coverage/
 *.log
 *.tsbuildinfo
 .env*
+
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+.test-data/

@@ -9,7 +9,6 @@ import { EnquiryLink } from "./EnquiryLink";
 const places = destinations.map((place) => ({
   ...place,
   subtitle: place.description,
-  category: place.tripType === "Temple Visit" ? "temples" : "hills",
 }));
 
 export function DestinationGallery() {
@@ -71,9 +70,8 @@ export function DestinationGallery() {
                 <p>{place.subtitle}</p>
               </div>
               <EnquiryLink
-                tripType={
-                  place.category === "temples" ? "Temple Visit" : "Tour Package"
-                }
+                tripType={place.tripType}
+                serviceName={place.category === "temples" ? "Temple Visits" : "Tour Packages"}
                 destination={place.name}
                 className="destination-arrow"
                 aria-label={`Request a quote for ${place.name}`}
@@ -90,7 +88,7 @@ export function DestinationGallery() {
           <br className="desktop-break" /> your route, vehicle and quote are
           planned with you.
         </p>
-        <EnquiryLink tripType="Tour Package" className="button button-yellow">
+        <EnquiryLink tripType="One Way" serviceName="Tour Packages" className="button button-yellow">
           Request a Quote <ArrowUpRight size={17} />
         </EnquiryLink>
       </div>

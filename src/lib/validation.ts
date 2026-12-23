@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { tripTypes } from "@/config/business";
+import { carTypeIds, getCarType } from "@/config/pricing";
 
 /** Accept a ten-digit Indian mobile, optionally prefixed with 0, 91 or +91. */
 export function normalizeIndianMobile(value: string): string | null {
@@ -79,19 +80,31 @@ export const bookingSchema = z
       .string()
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Please choose a pickup time."),
     tripType: z.enum(tripTypes),
+    serviceName: z.string().trim().max(80, "Please keep the service name within 80 characters.").default(""),
+    carType: z.enum(carTypeIds, { error: "Please choose a car type." }).default("5-seater"),
+    waitingHours: z.string().trim()
+      .max(12, "Enter waiting hours between 0 and 72.")
+      .regex(/^(?:\d+(?:\.\d+)?|\.\d+)$/, "Enter waiting hours as a number between 0 and 72.")
+      .refine((value) => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 72,
+        "Enter waiting hours between 0 and 72.")
+      .default("0"),
     passengers: z
       .string()
-      .regex(/^\d{1,2}$/, "Enter the number of passengers.")
-      .refine(
-        (value) => Number(value) >= 1 && Number(value) <= 50,
-        "Enter between 1 and 50 passengers. We will confirm vehicle arrangements.",
-      ),
+      .regex(/^[1-9]\d?$/, "Enter a whole number of passengers, starting from 1."),
     requirements: z
       .string()
       .trim()
       .max(1000, "Please keep additional details under 1,000 characters."),
   })
   .superRefine((values, context) => {
+    const carType = getCarType(values.carType);
+    if (carType && Number(values.passengers) > carType.seats) {
+      context.addIssue({
+        code: "custom",
+        path: ["passengers"],
+        message: `Choose up to ${carType.seats} passengers for the ${carType.label}.`,
+      });
+    }
     if (
       !isCalendarDate(values.date) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.time)
@@ -117,5 +130,6 @@ export const contactSchema = z.object({
     .max(2000, "Please keep your message under 2,000 characters."),
 });
 
-export type BookingValues = z.infer<typeof bookingSchema>;
+export type BookingInput = z.input<typeof bookingSchema>;
+export type BookingValues = z.output<typeof bookingSchema>;
 export type ContactValues = z.infer<typeof contactSchema>;

@@ -1,15 +1,21 @@
 "use client";
 
 import type { AnchorHTMLAttributes } from "react";
+import type { CarTypeId } from "@/config/pricing";
+import type { TripType } from "@/config/business";
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
-  tripType?: string;
+  tripType?: TripType;
+  serviceName?: string;
   destination?: string;
+  carType?: CarTypeId;
 };
 
 export function EnquiryLink({
   tripType,
+  serviceName,
   destination,
+  carType,
   children,
   onClick,
   ...props
@@ -20,10 +26,10 @@ export function EnquiryLink({
       href="#booking"
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented && (tripType || destination)) {
+        if (!event.defaultPrevented && (tripType || serviceName || destination || carType)) {
           window.dispatchEvent(
             new CustomEvent("select-trip", {
-              detail: { tripType, destination },
+              detail: { tripType, serviceName, destination, carType },
             }),
           );
         }

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import path from "node:path";
 
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 
@@ -33,7 +34,13 @@ export default defineConfig({
   webServer: externalBaseURL ? undefined : {
     command: "npm run dev -- --hostname 127.0.0.1",
     url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
+    // A fresh server keeps test reviews out of the business's real database.
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "1",
+    env: {
+      REVIEWS_DB_PATH: process.env.REVIEWS_DB_PATH || path.join(process.cwd(), ".test-data", `reviews-e2e-${process.pid}.sqlite`),
+      DATABASE_URL: "",
+      VERCEL: "",
+    },
     timeout: 120_000,
   },
 });

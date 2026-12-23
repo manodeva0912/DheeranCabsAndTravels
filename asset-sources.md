@@ -34,4 +34,4 @@ All destination photos were resized without enlarging them and compressed to Web
 
 ## Supplied brand assets
 
-The circular Dheeran logo and the business visiting card were not available among the supplied files. No business logo has been recreated. The supplied reference screenshot remains in the user's original `Sample` folder and is not redistributed as a site asset.
+The approved Dheeran logo was restored unchanged from [GitHub main commit 8e6630c](https://github.com/manodeva0912/DheeranCabsAndTravels/blob/8e6630c40e07211ab5235dd76a5dcf62fb12e781/public/images/dheeran-logo.webp) into `public/images/dheeran-logo.webp`. Its Git blob is `052d6594944e551cbbc8437f22f89d0705c3e654`. No business logo was recreated or altered. The business visiting card remains unavailable. The supplied reference screenshot remains in the user's original `Sample` folder and is not redistributed as a site asset.
